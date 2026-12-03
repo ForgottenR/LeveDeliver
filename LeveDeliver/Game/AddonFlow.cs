@@ -429,6 +429,12 @@ public unsafe class AddonFlow : IDisposable
             return;
         }
 
+        if (AddonHelpers.IsVisible("JournalResult"))
+        {
+            this.SetState(LeveFlowState.ConfirmingTurnin);
+            return;
+        }
+
         if (AddonHelpers.IsVisible("SelectYesno"))
         {
             this.SetState(LeveFlowState.ConfirmingTurnin);
@@ -528,14 +534,6 @@ public unsafe class AddonFlow : IDisposable
             return;
         }
 
-        // After the completion dialog is confirmed the leve leaves the accepted list.
-        if (!LeveState.IsAccepted(this.leve!.Id))
-        {
-            this.deliveries++;
-            this.SetState(LeveFlowState.Reopening);
-            return;
-        }
-
         if (AddonHelpers.IsVisible("SelectYesno"))
         {
             if (this.Throttle())
@@ -547,6 +545,14 @@ public unsafe class AddonFlow : IDisposable
         {
             if (this.Throttle())
                 Callback.Fire(AddonHelpers.GetAddon("JournalResult"), true, 0, 0);
+            return;
+        }
+
+        // After the completion dialog is confirmed the leve leaves the accepted list.
+        if (!LeveState.IsAccepted(this.leve!.Id))
+        {
+            this.deliveries++;
+            this.SetState(LeveFlowState.Reopening);
             return;
         }
 
@@ -566,6 +572,20 @@ public unsafe class AddonFlow : IDisposable
         if (this.abortRequested)
         {
             this.Abort("aborted by user");
+            return;
+        }
+
+        if (AddonHelpers.IsVisible("SelectYesno"))
+        {
+            if (this.Throttle())
+                Callback.Fire(AddonHelpers.GetAddon("SelectYesno"), true, 0);
+            return;
+        }
+
+        if (AddonHelpers.IsVisible("JournalResult"))
+        {
+            if (this.Throttle())
+                Callback.Fire(AddonHelpers.GetAddon("JournalResult"), true, 0, 0);
             return;
         }
 
